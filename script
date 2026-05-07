@@ -1,0 +1,37 @@
+const ACCESS_KEY = "YOUR_AVIATIONSTACK_ACCESS_KEY_HERE";   // ← Get this from aviationstack.com
+
+async function checkPrice() {
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+    const dateInput = document.getElementById("date").value;
+    const resultDiv = document.getElementById("result");
+
+    if (!dateInput) {
+        resultDiv.innerHTML = "Please select a date";
+        return;
+    }
+
+    resultDiv.innerHTML = "Checking flights...";
+
+    const url = `https://api.aviationstack.com/v1/flights?access_key=\( {ACCESS_KEY}&dep_iata= \){from}&arr_iata=\( {to}&flight_date= \){dateInput}`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.data && data.data.length > 0) {
+            const flight = data.data[0];
+            resultDiv.innerHTML = `
+                Flight found!<br>
+                Airline: ${flight.airline.name}<br>
+                Flight: ${flight.flight.iata}<br>
+                Status: ${flight.flight_status}
+            `;
+        } else {
+            resultDiv.innerHTML = "No flights found for this route and date";
+        }
+    } catch (error) {
+        resultDiv.innerHTML = "Error fetching data. Check your API key.";
+        console.error(error);
+    }
+}
